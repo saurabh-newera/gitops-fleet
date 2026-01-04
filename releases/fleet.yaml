@@ -5,9 +5,7 @@
 #
 # Each GitRepo targets clusters with a specific 'release-version' label.
 
+defaultNamespace: fleet-default
 targetCustomizations:
-  - name: local-management
-    clusterSelector:
-      matchLabels:
-        # This targets the local/management cluster where Fleet controller runs
-        management.cattle.io/cluster-name: local
+  - name: local
+    clusterName: local
