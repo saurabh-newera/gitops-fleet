@@ -1,0 +1,52 @@
+# Cluster: anakin-cluster
+# Release Version: v1.4.0 (stable, tested)
+# 
+# This cluster is running the stable v1.4.0 release.
+# To promote to a new version, change the 'release-version' label.
+
+apiVersion: fleet.cattle.io/v1alpha1
+kind: Cluster
+metadata:
+  name: anakin-cluster
+  namespace: fleet-default
+  labels:
+    # ============================================
+    # ROUTING LABELS (Used by GitRepo targeting)
+    # ============================================
+    release-version: "v1.4.0"
+    
+    # ============================================
+    # CLUSTER-SPECIFIC CONFIGURATION
+    # These values are unique to this cluster
+    # ============================================
+    
+    # --- Networking ---
+    nginx-lb-ip: "10.200.20.1"
+    postgres-lb-ip: "10.200.20.2"
+    httpbin-nodeport: "30081"
+    
+    # --- Scaling ---
+    nginx-replicas: "3"
+    httpbin-replicas: "2"
+    redis-replicas: "1"
+    postgres-replicas: "1"
+    
+    # --- Storage ---
+    redis-memory: "512mb"
+    postgres-storage-size: "50Gi"
+    postgres-storage-class: "longhorn"
+    
+    # --- Resources ---
+    nginx-cpu-limit: "500m"
+    nginx-memory-limit: "512Mi"
+    
+    # --- Environment ---
+    app-env: "production"
+    log-level: "info"
+    
+    # --- Database ---
+    postgres-db-name: "anakin_prod"
+    postgres-user: "anakin_admin"
+
+# NOTE: No 'spec' section needed for existing clusters.
+# Fleet will match this by metadata.name and merge the labels.

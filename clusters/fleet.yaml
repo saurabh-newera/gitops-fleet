@@ -1,0 +1,14 @@
+# Fleet Configuration for Cluster Inventory
+# 
+# This file tells Fleet: "The YAML files in this folder are cluster inventory definitions."
+# They should be applied to the Management Server (local cluster), NOT shipped to edge clusters.
+#
+# Without this file, Fleet would try to deploy these Cluster resources TO the edge clusters,
+# which would fail because edge clusters cannot manage themselves.
+
+targetCustomizations:
+  - name: local-management
+    clusterSelector:
+      matchLabels:
+        # This targets the local/management cluster where Fleet controller runs
+        management.cattle.io/cluster-name: local

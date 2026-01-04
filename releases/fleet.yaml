@@ -1,0 +1,13 @@
+# Fleet Configuration for Release GitRepos
+# 
+# This file tells Fleet: "The GitRepo definitions in this folder are for the management server."
+# They define WHAT to deploy and WHERE (to which clusters based on labels).
+#
+# Each GitRepo targets clusters with a specific 'release-version' label.
+
+targetCustomizations:
+  - name: local-management
+    clusterSelector:
+      matchLabels:
+        # This targets the local/management cluster where Fleet controller runs
+        management.cattle.io/cluster-name: local

@@ -1,0 +1,121 @@
+# GitRepo: Release v1.4.0 (Stable)
+# 
+# This GitRepo deploys the store-stack to all clusters with label: release-version=v1.4.0
+# 
+# Currently deployed to:
+#   - saurabh-kubernetes-cluster
+#   - anakin-cluster
+#
+# PROMOTION WORKFLOW:
+# To move a cluster FROM v1.4.0 TO v1.5.0:
+#   1. Edit the cluster's YAML in clusters/ folder
+#   2. Change label: release-version: "v1.4.0" → release-version: "v1.5.0"
+#   3. Commit and push
+#   4. Fleet will automatically deploy v1.5.0 to that cluster
+
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: store-stack-v1.4.0
+  namespace: fleet-default
+spec:
+  # ===========================================
+  # SOURCE: Where to pull the Helm charts from
+  # ===========================================
+  repo: https://github.com/saurabh-newera/helm-charts
+  
+  # Pin to specific release tag for stability
+  revision: "v1.4.0"
+  
+  # Path to the umbrella chart
+  paths:
+    - k8s
+
+  # ===========================================
+  # TARGETS: Which clusters receive this release
+  # ===========================================
+  targets:
+    - name: v1.4.0-clusters
+      clusterSelector:
+        matchLabels:
+          release-version: "v1.4.0"
+      
+      # ===========================================
+      # HELM VALUES: Map cluster labels to chart values
+      # ===========================================
+      helm:
+        # Release name for the Helm deployment
+        releaseName: store-stack
+        
+        values:
+          # -----------------------------------------
+          # NGINX Service
+          # -----------------------------------------
+          nginx-service:
+            # Version-specific (v1.4.0)
+            image:
+              repository: nginx
+              tag: "1.27.0"
+            # Per-cluster config (from cluster labels)
+            replicaCount: "${ .ClusterLabels.nginx-replicas | default \"1\" }"
+            service:
+              type: LoadBalancer
+              loadBalancerIP: "${ .ClusterLabels.nginx-lb-ip }"
+            resources:
+              limits:
+                cpu: "${ .ClusterLabels.nginx-cpu-limit | default \"100m\" }"
+                memory: "${ .ClusterLabels.nginx-memory-limit | default \"128Mi\" }"
+            env:
+              APP_ENV: "${ .ClusterLabels.app-env | default \"production\" }"
+          
+          # -----------------------------------------
+          # HTTPBIN Service
+          # -----------------------------------------
+          httpbin-service:
+            # Version-specific (v1.4.0)
+            image:
+              repository: kennethreitz/httpbin
+              tag: "latest"
+            # Per-cluster config (from cluster labels)
+            replicaCount: "${ .ClusterLabels.httpbin-replicas | default \"1\" }"
+            service:
+              type: NodePort
+              nodePort: "${ .ClusterLabels.httpbin-nodeport | default \"30080\" }"
+            env:
+              APP_ENV: "${ .ClusterLabels.app-env | default \"production\" }"
+              LOG_LEVEL: "${ .ClusterLabels.log-level | default \"info\" }"
+          
+          # -----------------------------------------
+          # Redis Service
+          # -----------------------------------------
+          redis-service:
+            # Version-specific (v1.4.0)
+            image:
+              repository: redis
+              tag: "7.2.0"
+            # Per-cluster config (from cluster labels)
+            replicaCount: "${ .ClusterLabels.redis-replicas | default \"1\" }"
+            env:
+              REDIS_MAXMEMORY: "${ .ClusterLabels.redis-memory | default \"128mb\" }"
+            redisArgs:
+              - "--maxmemory"
+              - "${ .ClusterLabels.redis-memory | default \"128mb\" }"
+              - "--maxmemory-policy"
+              - "allkeys-lru"
+          
+          # -----------------------------------------
+          # Postgres Service
+          # -----------------------------------------
+          postgres:
+            # Per-cluster config (from cluster labels)
+            replicas: "${ .ClusterLabels.postgres-replicas | default \"1\" }"
+            storage:
+              size: "${ .ClusterLabels.postgres-storage-size | default \"10Gi\" }"
+              storageClassName: "${ .ClusterLabels.postgres-storage-class | default \"longhorn\" }"
+          
+          common:
+            namespace: "${ .ClusterName }"
+          
+          envs:
+            postgres_user: "${ .ClusterLabels.postgres-user | default \"postgres\" }"
+            postgres_db: "${ .ClusterLabels.postgres-db-name | default \"app\" }"
