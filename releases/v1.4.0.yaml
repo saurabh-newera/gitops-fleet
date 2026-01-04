@@ -17,7 +17,7 @@ apiVersion: fleet.cattle.io/v1alpha1
 kind: GitRepo
 metadata:
   name: store-stack-v1.4.0
-  namespace: fleet-local
+  namespace: fleet-default
 spec:
   # ===========================================
   # SOURCE: Where to pull the Helm charts from

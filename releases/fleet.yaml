@@ -8,4 +8,7 @@
 defaultNamespace: fleet-default
 targetCustomizations:
   - name: local
-    clusterName: local
+    clusterSelector:
+      matchLabels:
+        # This targets the local/management cluster where Fleet controller runs
+        fleet.cattle.io/cluster-group: default
